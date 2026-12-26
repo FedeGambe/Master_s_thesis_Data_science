@@ -53,7 +53,7 @@ dati/originali/dataset_originale.csv
         ├─ R/esegui_tutto.R ─► risultati/r/ (+ figure/)      legge dati/elaborati/ (dopo 01 e 03)
         │
         ├─ genera_notebook ──► notebooks/*.ipynb              leggono risultati/ e src/tesi_bev
-        ├─ 07_pagina_risultati ► docs/risultati.html, docs/RISULTATI.md   legge risultati/
+        ├─ 07_pagina_risultati ► docs/index.html (dati), docs/RISULTATI.md   legge risultati/
         └─ 08_dashboard_html ► docs/dashboard.html            legge modelli/modello_finale.*
 ```
 
@@ -120,8 +120,7 @@ Ogni script numerato è una fase indipendente con una funzione `main()`; si lanc
 | `04_cluster.py` | K-Mode con k = 4 (finale) e stabilità tra seed; verifiche con K-Means (con e senza auto precedente) e gerarchico; profili e distribuzioni per cluster | `risultati/cluster/`, `dati/elaborati/etichette_cluster.csv` |
 | `05_machine_learning.py` | split unico, screening di 15 modelli in 10-fold CV, ottimizzazione, valutazione sul test (IC bootstrap, McNemar, calibrazione), ablation senza *auto precedente BEV*, SHAP, salvataggio del modello finale. Opzione `--veloce` | `risultati/machine_learning/`, `modelli/` |
 | `06_reti_neurali.py` | addestra le tre architetture sullo stesso split del ML e le valuta sul test | `risultati/reti_neurali/` |
-| `07_pagina_risultati.py` | raccoglie le tabelle di tutte le fasi e scrive la pagina e il documento dei risultati, usando il modello HTML `modello_pagina_risultati.html` | `docs/risultati.html`, `docs/RISULTATI.md` |
-| `modello_pagina_risultati.html` | template (stile, struttura, grafici) della pagina dei risultati | — |
+| `07_pagina_risultati.py` | raccoglie le tabelle di tutte le fasi e scrive il documento dei risultati e i dati da cui la pagina della tesi disegna grafici e tabelle | `docs/index.html` (riga `const DATI`), `docs/RISULTATI.md` |
 | `08_dashboard_html.py` | esporta il modello finale nella dashboard HTML autonoma | `docs/dashboard.html` |
 | `genera_notebook.py` | costruisce i notebook in `notebooks/`; con `--esegui` li esegue e salva gli output | `notebooks/` |
 | `esegui_tutto.py` | esegue in ordine le fasi 01–06, gli script R (se `Rscript` è disponibile), i notebook con output, la fase 07 e la 08. Opzioni `--veloce` e `--senza-r` | tutto quanto sopra |
@@ -195,9 +194,9 @@ Una sottocartella per fase, scritta tramite `tesi_bev.archivio`. I file sono ver
 | File | Contenuto |
 |---|---|
 | `RISULTATI.md` | risultati completi, capitolo per capitolo (generato dalla fase 07) |
-| `risultati.html` | stessi contenuti in una pagina autonoma con indice e grafici interattivi (generata dalla fase 07) |
+| `risultati.html` | rimando a `index.html`, per i vecchi collegamenti |
 | `dashboard.html` | dashboard di predizione in un unico file, si apre con un doppio clic senza Python né server (generata dalla fase 08) |
-| `index.html` | home del sito (tesi.federicogamberini.it) con i link a risultati e dashboard |
+| `index.html` | pagina della tesi: sintesi scritta a mano e approfondimenti con tabelle e grafici interattivi (dati dalla fase 07) |
 | `progetto.json` | scheda del progetto per la card del sito progetti.federicogamberini.it |
 | `img/` | `cover_orizzontale.svg` e `cover_verticale.svg` (copertina delle pagine su schermo orizzontale e verticale; la verticale è anche l'immagine della card), `favicon.svg` (icona delle pagine) |
 | `Tesi_Gamberini_v_digitale.pdf` | testo completo della tesi |

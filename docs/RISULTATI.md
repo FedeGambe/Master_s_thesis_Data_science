@@ -5,7 +5,7 @@
 Laureando: **Federico Gamberini** · Relatore: **Prof. Roberto Cavicchioli**  
 Laurea Magistrale in Management e Comunicazione d'Impresa, Università degli Studi di Modena e Reggio Emilia, Dipartimento di Comunicazione ed Economia, A.A. 2023/2024
 
-> Versione interattiva con grafici: [`docs/risultati.html`](risultati.html).
+> Versione interattiva con grafici: [`docs/index.html`](index.html).
 
 ## Indice
 

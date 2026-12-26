@@ -1,13 +1,15 @@
-"""Fase 7: pagina dei risultati (HTML) e documento Markdown.
+"""Fase 7: dati della pagina della tesi (HTML) e documento Markdown.
 
 Legge le tabelle prodotte dalle fasi 1-6 in ``risultati/`` e scrive:
-    docs/risultati.html   pagina autonoma con indice e grafici interattivi
-    docs/RISULTATI.md     stessi contenuti in Markdown
+    docs/index.html      aggiorna la riga ``const DATI`` da cui la pagina disegna grafici e tabelle degli approfondimenti
+    docs/RISULTATI.md    stessi contenuti in Markdown
+
+I testi e i grafici di sintesi di ``docs/index.html`` sono scritti a mano: se cambiano i risultati vanno rivisti.
 """
 import _percorso  # noqa: F401
 
 import json
-from pathlib import Path
+import re
 
 import numpy as np
 import pandas as pd
@@ -16,7 +18,6 @@ from sklearn.metrics import roc_curve
 from tesi_bev import archivio as A, config as C, dati
 from tesi_bev.dati import nome_logit
 
-MODELLO_HTML = Path(__file__).with_name("modello_pagina_risultati.html")
 ALBERI = {"Voting (soft)", "LightGBM", "XGBoost", "Gradient Boosting", "Random Forest",
           "Gradient Boosting (feature selezionate)", "AdaBoost"}
 
@@ -402,10 +403,10 @@ def scrivi_markdown(d, percorso):
     md = [
         "# Analisi data-driven per l'adozione di veicoli elettrici", "",
         "*Analisi statistiche e predittive sugli acquirenti di auto elettriche*", "",
-        "Laureando: **Federico Gamberini** (mat. 178147) · Relatore: **Prof. Roberto Cavicchioli**  ",
+        "Laureando: **Federico Gamberini** · Relatore: **Prof. Roberto Cavicchioli**  ",
         "Laurea Magistrale in Management e Comunicazione d'Impresa, Università degli Studi di Modena e Reggio Emilia, "
         "Dipartimento di Comunicazione ed Economia, A.A. 2023/2024", "",
-        "> Versione interattiva con grafici: [`docs/risultati.html`](risultati.html).", "",
+        "> Versione interattiva con grafici: [`docs/index.html`](index.html).", "",
         "## Indice", "",
         "- [Introduzione](#introduzione)",
         "- [1. Analisi statistica](#1-analisi-statistica)",
@@ -506,10 +507,13 @@ def main():
     d = raccogli()
     C.DIR_DOCS.mkdir(exist_ok=True)
     scrivi_markdown(d, C.DIR_DOCS / "RISULTATI.md")
-    html = MODELLO_HTML.read_text(encoding="utf-8").replace(
-        "/*DATI*/null", json.dumps(d, ensure_ascii=False, default=float))
-    (C.DIR_DOCS / "risultati.html").write_text(html, encoding="utf-8")
-    print("Scritti: docs/risultati.html, docs/RISULTATI.md")
+    pagina = C.DIR_DOCS / "index.html"
+    riga = f"const DATI = {json.dumps(d, ensure_ascii=False, default=float)};"
+    html, n = re.subn(r"^const DATI = .*;$", lambda _: riga, pagina.read_text(encoding="utf-8"), flags=re.M)
+    if n != 1:
+        raise SystemExit(f"docs/index.html: attesa una riga 'const DATI', trovate {n}")
+    pagina.write_text(html, encoding="utf-8")
+    print("Aggiornati: docs/index.html, docs/RISULTATI.md")
 
 
 if __name__ == "__main__":

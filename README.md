@@ -19,7 +19,7 @@ Il progetto analizza **10.688 possessori di veicoli a basse emissioni** in Calif
 | Miglior modello predittivo | Voting/LightGBM, ROC-AUC 0,725 (IC 95% 0,705–0,746); i primi 6 modelli sono statisticamente equivalenti |
 | Fattori più importanti (SHAP) | viaggi lunghi e VMT (in negativo), reddito, auto precedente BEV, sensibilità ambientale |
 
-Tutti i risultati, capitolo per capitolo, sono in [`docs/RISULTATI.md`](docs/RISULTATI.md) e nella pagina interattiva [`docs/risultati.html`](docs/risultati.html), con indice e grafici (GitHub ne mostra solo il codice: va aperta nel browser dopo averla scaricata). Il testo completo della tesi e la presentazione di laurea sono in [`docs/Tesi_Gamberini_v_digitale.pdf`](docs/Tesi_Gamberini_v_digitale.pdf) e [`docs/Tesi_Gamberini_presentazione.pdf`](docs/Tesi_Gamberini_presentazione.pdf).
+Tutti i risultati, capitolo per capitolo, sono in [`docs/RISULTATI.md`](docs/RISULTATI.md) e nella pagina interattiva [`docs/index.html`](docs/index.html), negli approfondimenti sotto ogni capitolo (GitHub ne mostra solo il codice: va aperta nel browser dopo averla scaricata). Il testo completo della tesi e la presentazione di laurea sono in [`docs/Tesi_Gamberini_v_digitale.pdf`](docs/Tesi_Gamberini_v_digitale.pdf) e [`docs/Tesi_Gamberini_presentazione.pdf`](docs/Tesi_Gamberini_presentazione.pdf).
 
 ## Limiti e conclusioni
 
@@ -76,7 +76,7 @@ python scripts/03_esplorativa.py
 python scripts/04_cluster.py
 python scripts/05_machine_learning.py
 python scripts/06_reti_neurali.py
-python scripts/07_pagina_risultati.py     # docs/risultati.html e docs/RISULTATI.md
+python scripts/07_pagina_risultati.py     # docs/index.html (dati) e docs/RISULTATI.md
 python scripts/08_dashboard_html.py       # docs/dashboard.html (dashboard autonoma, si apre con doppio clic)
 
 Rscript R/esegui_tutto.R                  # analisi R (dopo le fasi 01 e 03)
