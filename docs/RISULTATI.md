@@ -2,7 +2,7 @@
 
 *Analisi statistiche e predittive sugli acquirenti di auto elettriche*
 
-Laureando: **Federico Gamberini** (mat. 178147) · Relatore: **Prof. Roberto Cavicchioli**  
+Laureando: **Federico Gamberini** · Relatore: **Prof. Roberto Cavicchioli**  
 Laurea Magistrale in Management e Comunicazione d'Impresa, Università degli Studi di Modena e Reggio Emilia, Dipartimento di Comunicazione ed Economia, A.A. 2023/2024
 
 > Versione interattiva con grafici: [`docs/risultati.html`](risultati.html).

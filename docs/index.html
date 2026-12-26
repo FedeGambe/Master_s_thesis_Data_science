@@ -2,109 +2,176 @@
 <html lang="it">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adozione dei veicoli elettrici</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CclipPath id=%22q%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path=%22url%28%23q%29%22%3E%3Crect width=%2232%22 height=%2264%22 fill=%22%230d0d0d%22/%3E%3Crect x=%2232%22 width=%2232%22 height=%2264%22 fill=%22%235aa4bb%22/%3E%3Cpath d=%22M32 13a19 19 0 0 0 0 38z%22 fill=%22%23e2462a%22/%3E%3Cpath d=%22M32 13a19 19 0 0 1 0 38z%22 fill=%22%23ddd8c4%22/%3E%3C/g%3E%3C/svg%3E">
-<meta name="description" content="Tesi di laurea magistrale: analisi data-driven per l'adozione di veicoli elettrici. Risultati delle analisi e dashboard di predizione.">
+<title>Chi compra un’auto elettrica? La tesi magistrale</title>
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<meta name="description" content="Chi compra un’auto elettrica? Tesi magistrale di Federico Gamberini: statistica e machine learning su 10.688 automobilisti californiani.">
 <style>
-/* Pagina iniziale: stesso impianto di risultati.html (copertina a schermo intero, barra, carta con grana), con le due aree e i documenti. */
+/* Stile di FedeGambe.github.io: carta calda con grana, Georgia per i titoli, Inter per il testo, monospace maiuscolo per le etichette,
+   righe nere da 3px, pillole. COLORI DERIVATI DALLA COVER: --c2 = colore caldo (il pezzo che colora il titolo <em>, in genere a metà del gradiente del sole/forma principale),
+   --c1 = colore freddo/secondario della cover (linee, griglia). Versione chiara = scurito per il contrasto, scura = chiaro. --c1 = data-parte="a", --c2 = data-parte="b".
+   Fondi scuri (--g*, --bg, --surface) = il colore di fondo della cover, schiarito di pochissimo. Cambia solo le variabili :root. */
 :root{
   --barra:60px; --cover:#ddd8c4;
-  --g1:#ffffff; --g2:#f6e9d9; --g3:#fbfaf7; --bg:#fbfaf7; --surface:#ffffff; --ink:#111111; --ink-2:#45484c; --ink-3:#74777b; --line:#e4e0d6;
-  --teal:#3f93aa; --teal-ink:#2a7a90; --navy:#263a5a; --rosso:#b0272c; --arancio:#e2462a; --arancio-ink:#c8361c; --sabbia:#ddd4c1;
-  --accent:var(--teal-ink); --accent-soft:#e6f1f4; --arancio-soft:#fbe8e3;
-  --s1:#3f93aa; --s2:#e2462a; --s3:#263a5a; --s4:#a2a39e;
-  --ok:#1f7a4d; --ok-soft:#e1f2e8; --no:#b0272c; --no-soft:#f8e3e1; --nd:#6b6e72; --nd-soft:#eeece7;
-  --grigio:#6b6e72; --grigio-linea:#a2a39e;
-  --f-display:Georgia,"Times New Roman",serif;
-  --f-body:"Inter",system-ui,sans-serif;
-  --f-data:ui-monospace,Consolas,monospace;
+  --g1:#ffffff; --g2:#f6e9d9; --g3:#fbfaf7; --bg:#fbfaf7; --surface:#ffffff; --ink:#111111; --ink-2:#45484c; --ink-3:#6b6e72; --line:#e4e0d6;
+  --c1:#0b80a3; --c1-ink:#0a6a87; --c2:#d23c1f; --c2-ink:#b8341a; --argento:#c9bda3;
+  --accent:var(--c1-ink); --accent-soft:#e6f1f4; --c2-soft:#fbe8e3; --grigio:#6b6e72; --grigio-linea:#a2a39e;
+  --f-display:Georgia,"Times New Roman",serif; --f-body:"Inter",system-ui,sans-serif; --f-data:ui-monospace,Consolas,monospace;
 }
 :root[data-theme="dark"]{
-  --g1:#17222a; --g2:#0c1518; --g3:#08090a; --bg:#0f1011; --surface:#17191b; --ink:#f2f1ed; --ink-2:#bdbcb6; --ink-3:#8d8c87; --line:#2e3032;
-  --teal:#4fa6bd; --teal-ink:#6dbbd0; --navy:#3d5680; --rosso:#d6474b; --arancio:#ee6141; --arancio-ink:#f07a5e; --sabbia:#5d574b;
-  --accent:var(--teal-ink); --accent-soft:#18292e; --arancio-soft:#33201a;
-  --s1:#4fa6bd; --s2:#ee6141; --s3:#8ea6d0; --s4:#6f716d;
-  --ok:#5cc28d; --ok-soft:#173326; --no:#ef7a7c; --no-soft:#3a1d1e; --nd:#a3a39d; --nd-soft:#26282a;
-  --grigio:#a3a39d; --grigio-linea:#6f716d;
+  --g1:#17222a; --g2:#0c1518; --g3:#08090a; --bg:#0f1011; --surface:#17191b; --ink:#f2f1ed; --ink-2:#bdbcb6; --ink-3:#97968f; --line:#2e3032;
+  --c1:#2c9fc4; --c1-ink:#6dbbd0; --c2:#ee6141; --c2-ink:#f07a5e; --argento:#5d574a; --accent-soft:#18292e; --c2-soft:#33201a; --grigio:#a3a39d; --grigio-linea:#6f716d;
   color-scheme:dark; }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth; scroll-padding-top:calc(var(--barra) + var(--h-filtri,0px) + 20px)}
 @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-body{margin:0; color:var(--ink); font:16.5px/1.65 var(--f-body); min-height:100vh;
+body{margin:0; color:var(--ink); font:16px/1.6 var(--f-body); min-height:100vh;
   background:radial-gradient(900px 600px at 10% 0%,var(--g1),transparent 70%),radial-gradient(900px 700px at 100% 100%,var(--g2),transparent 70%),var(--g3); background-attachment:fixed}
 body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.22;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
-h1,h2{font-family:var(--f-display); line-height:1.08; text-wrap:balance; margin:0; letter-spacing:-.03em}
-h1{font-weight:800}
-a:focus-visible,button:focus-visible{outline:2px solid var(--arancio); outline-offset:2px}
-.margine{--margine:max(20px, calc(50vw - 640px))}
+.impianto{max-width:1320px; margin:0 auto; padding-inline:20px; padding-block:40px 80px;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:0 48px}
+@media (min-width:1180px){ .impianto{grid-template-columns:230px minmax(0,1fr)} }
+main{min-width:0; max-width:1020px}
+h1,h2{font-family:var(--f-display); line-height:1; text-wrap:balance; margin:0; letter-spacing:-.03em}
+h1{font-size:clamp(2.4rem,7vw,5.2rem); font-weight:800}
+h1 em{color:var(--c2); font-style:italic}
+h2{font-size:clamp(1.7rem,3.6vw,2.5rem); font-weight:800; padding-bottom:12px; border-bottom:3px solid var(--ink)}
+h2::before{content:attr(data-n); display:block; font:600 .72rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--argento); margin-bottom:10px}
+.parte-a h2::before{color:var(--c1)} .parte-b h2::before{color:var(--c2)}
+.capitolo{margin-top:56px; padding-bottom:16px}
+.capitolo:first-child{margin-top:0}
+.capitolo:first-child{margin-top:0}
+p{margin:20px 0}
+h2 + p{margin-top:20px}
+strong{font-weight:600}
+a{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--c2); outline-offset:2px}
+code{font-family:var(--f-data); font-size:.88em; background:var(--accent-soft); padding:1px 6px; border-radius:3px}
+ul{padding-left:22px} li{margin:8px 0}
+
+/* Indice */
+.pagina-larga{position:relative; max-width:1440px; margin:0 auto; padding-inline:var(--margine,20px); box-sizing:border-box}
+.indice{font-size:.9rem}
+.indice .titolo{font:600 .72rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:12px}
+.indice ol{list-style:none; margin:0; padding:0}
+.indice li{margin:0 0 4px}
+.indice a{color:var(--ink); text-decoration:none; display:block; padding:4px 0 4px 10px; border-left:2px solid transparent; font:600 .8rem/1.35 var(--f-data); letter-spacing:.02em}
+.indice a:hover{color:var(--c1-ink)}
+.indice a.attivo{border-left-color:var(--c1); color:var(--c1-ink)}
+.indice .link-b:hover{color:var(--c2-ink)}
+.indice .link-b.attivo{border-left-color:var(--c2); color:var(--c2-ink)}
+.indice .gruppo-grigio a:hover{color:var(--grigio)}
+.indice .gruppo-grigio a.attivo{border-left-color:var(--grigio-linea); color:var(--grigio)}
+@media (min-width:1180px){
+  .indice{position:sticky; top:calc(var(--barra) + 20px); align-self:start; max-height:calc(100vh - var(--barra) - 40px); overflow:auto; padding-top:8px}
+}
+@media (max-width:1179px){
+  .indice{position:fixed; z-index:19; top:var(--barra); left:0; right:0; max-height:calc(100dvh - var(--barra)); overflow:auto;
+    background:var(--surface); border-bottom:1px solid var(--line); padding:18px 20px 24px; display:none}
+  .indice.aperto{display:block}
+  .indice > ol{columns:2; column-gap:28px}
+  .indice li{break-inside:avoid}
+}
+@media (max-width:560px){ .indice > ol{columns:1} }
 
 /* Barra in alto */
 .barra{position:fixed; z-index:20; inset:0 0 auto; height:calc(var(--barra) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 20px 0;
-  display:flex; align-items:center; justify-content:flex-end; gap:8px; transition:background .25s, box-shadow .25s}
+  display:flex; align-items:center; gap:16px; transition:background .35s, box-shadow .35s; --colore-parte:var(--grigio-linea)}
+.barra[data-parte="a"]{--colore-parte:var(--c1)} .barra[data-parte="b"]{--colore-parte:var(--c2)}
 .barra.compatta{background:color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 1px 0 var(--line)}
+.dove{flex:1; min-width:0; opacity:0; transform:translateY(-6px); transition:opacity .25s, transform .25s; pointer-events:none}
+.barra.compatta .dove{opacity:1; transform:none; pointer-events:auto}
+.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-3); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dove .progetto:hover{color:var(--ink)}
+.posizione{font:700 1rem/1.3 var(--f-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; padding-left:16px}
+.posizione::before{content:""; position:absolute; left:0; top:.4em; width:.55em; height:.55em; border-radius:50%; background:var(--colore-parte)}
+.azioni{display:flex; gap:8px; flex:none; margin-left:auto}
 .bottone-barra{font:600 .8rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
-  padding:8px 12px; cursor:pointer; text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center; gap:8px}
+  padding:8px 12px; cursor:pointer; white-space:nowrap}
+.bottone-barra{text-decoration:none; display:inline-flex; align-items:center; gap:8px}
 .bottone-barra:hover{background:var(--ink); color:var(--bg)}
+#apri-indice{display:none}
+@media (max-width:1179px){ #apri-indice{display:inline-block} }
+.avanzamento{position:absolute; left:0; bottom:0; width:100%; height:3px; background:var(--colore-parte);
+  transform-origin:left; transform:scaleX(var(--avanzamento,0)); opacity:0; transition:opacity .25s}
+.barra.compatta .avanzamento{opacity:1}
+@media (prefers-reduced-motion: reduce){ .barra,.dove,.avanzamento{transition:none} }
 
-@media (prefers-reduced-motion: reduce){ .barra{transition:none} }
-
-/* Copertina a schermo intero: illustrazione (beige, banda nera e azzurra, semicerchio rosso e beige) senza scritte; titolo in alto.
-   Scorrendo, il titolo si rimpicciolisce e sfuma (--p va da 0 a 1) mentre compare la barra. */
-
-  /* schermo verticale: cover verticale */
-
-/* Diciture: sulla banda nera (sinistra) e azzurra (destra) dell'illustrazione, che è ancorata in basso e alta il 47,8% dello schermo */
-
+/* Tabelle e grafici */
+.tabella{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:6px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.4}
+th,td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 .72rem/1.4 var(--f-data); color:var(--ink-3); background:var(--bg); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap}
+tbody tr:hover td{background:color-mix(in srgb, var(--accent-soft) 55%, transparent)}
+.parte-b tbody tr:hover td{background:color-mix(in srgb, var(--c2-soft) 55%, transparent)}
+figure{margin:20px 0 8px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px; min-width:0; overflow:hidden}  /* chiaro col tema chiaro, vetro scuro col tema scuro */
+.conclusione{border-left:4px solid var(--c2); background:var(--surface); padding:6px 18px; border-radius:0 6px 6px 0; margin:20px 0}
+footer{margin-top:80px; padding-top:18px; border-top:3px solid var(--ink); font:600 .78rem/1.6 var(--f-data); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3)}
+footer a{color:inherit} footer a:hover{color:var(--c2)}
 .firma{display:flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none; font:600 .9rem/1 var(--f-data); letter-spacing:.06em}
-.firma:hover{color:var(--arancio)}
+.firma:hover{color:var(--c2)}
 
-/* Le due aree */
-.aree{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; padding:clamp(36px,5vw,64px) var(--margine) 24px}
-@media (max-width:760px){ .aree{grid-template-columns:1fr} }
-.area{display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-top:5px solid var(--colore);
-  border-radius:6px; padding:clamp(22px,3vw,34px); min-width:0; --colore:var(--teal); --colore-ink:var(--teal-ink)}
-.area.predittiva{--colore:var(--arancio); --colore-ink:var(--arancio-ink)}
-.area .etichetta{font:600 .72rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--colore-ink)}
-.area h2{font-size:clamp(1.7rem,3.2vw,2.3rem); margin-top:12px}
-.area p{color:var(--ink-2); margin:14px 0 0}
-.area ul{margin:14px 0 0; padding-left:18px; color:var(--ink-2); font-size:.94rem}
-.area .spazio{flex:1; min-height:24px}
-.area .vai{align-self:flex-start; display:inline-flex; align-items:center; gap:10px; font:600 .8rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase;
-  color:var(--ink); border:1px solid var(--ink); text-decoration:none; padding:12px 18px; border-radius:999px}
-.area .vai:hover{background:var(--ink); color:var(--bg)}
-.area .vai::after{content:"→"}
+/* Apertura: la copertina della tesi, titolo sulla sabbia e sfera sotto */
+.apertura{background:#ddd8c4; color:#0d0d0d; margin-top:var(--barra); overflow:clip}
+.apertura-testo{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px 48px; align-items:end; padding-block:clamp(40px,5.5vw,84px) clamp(32px,4vw,56px)}
+.apertura h1{font-size:clamp(2.7rem,7.6vw,6.6rem); line-height:.98; max-width:9em}
+.apertura h1 em{color:#b8341a}
+.apertura .sottotitolo{font-size:clamp(1.05rem,1.5vw,1.25rem); line-height:1.5; color:#33322c; margin:22px 0 0; max-width:36em}
+.apertura .dati{margin:0; font:400 .87rem/1.7 var(--f-data); color:#4a483f; text-align:right}
+.bottoni{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.bottone{display:inline-flex; align-items:center; min-height:44px; padding:0 20px; border-radius:10px; background:#0d0d0d; color:#fff; font-weight:600; text-decoration:none}
+.bottone.altro{background:none; color:#0d0d0d; box-shadow:inset 0 0 0 1px #0d0d0d}
+.bottone:hover{text-decoration:underline; text-underline-offset:4px} .bottone:focus-visible{outline-color:#0d0d0d}
+.sfera{display:block; width:100%; height:clamp(150px,27vw,430px)}
+.apertura + .impianto{padding-top:56px}
 
-/* Documenti e footer */
-.documenti{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:8px var(--margine) 24px; font:600 .78rem/1.6 var(--f-data); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3)}
-.documenti a{color:var(--ink); text-decoration:none; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:8px 14px}
-.documenti a:hover{border-color:var(--ink-3)}
-footer{margin:0 var(--margine); padding:18px 0 56px; border-top:3px solid var(--ink)}
+h2::before,.indice .titolo,th,footer{text-transform:none !important; letter-spacing:0 !important}
+h3{font-family:var(--f-display); font-size:1.35rem; line-height:1.2; margin:0; font-weight:700; text-wrap:balance}
+main img{display:block; max-width:100%; height:auto}
+.solo-scuro{display:none !important}
+:root[data-theme="dark"] .solo-scuro{display:block !important} :root[data-theme="dark"] .solo-chiaro{display:none !important}
+.numeri{display:grid; grid-template-columns:repeat(3,1fr); margin:28px 0; border-block:1px solid var(--line)}
+.numeri div{padding:18px 20px 18px 0} .numeri div + div{padding-left:20px; border-left:1px solid var(--line)}
+.numeri b{display:block; font:700 1.9rem/1 var(--f-display); margin-bottom:8px} .numeri span{font-size:.92rem; color:var(--ink-3)}
+.nota{font-size:.9rem; color:var(--ink-3); margin:14px 0 0}
 
-:root{--c2:var(--arancio)}
+/* Grafici in html: una riga per voce, scala comune */
+.graf{margin:32px 0 0; padding:clamp(18px,3vw,28px); border-radius:14px; background:var(--surface); border:1px solid var(--line)}
+.graf > p{margin:6px 0 20px; font-size:.95rem; color:var(--ink-3)}
+.righe{position:relative; --et:190px} .riga{display:grid; grid-template-columns:var(--et) minmax(0,1fr); align-items:center; border-radius:8px; outline-offset:2px}
+.riga > span:first-child{padding-right:16px; font-size:.95rem; line-height:1.3} .riga small{display:block; font-size:.82rem; color:var(--ink-3)}
+.piano{position:relative; height:44px; background:linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat}
+.riga:hover{background:var(--accent-soft)}
+.piano::after{content:""; position:absolute; top:0; bottom:0; left:var(--rif); border-left:1.5px dashed var(--ink-3); pointer-events:none}
+.barretta{position:absolute; left:0; top:12px; height:20px; border-radius:0 4px 4px 0; background:var(--c1)}
+.val{position:absolute; top:50%; transform:translateY(-50%); padding-left:10px; font-size:.95rem; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; z-index:1} .val i{font-style:normal; background:var(--surface); padding:2px 4px; border-radius:4px} .riga:hover .val i{background:transparent}
+.ic{position:absolute; top:50%; height:2px; margin-top:-1px; background:var(--t)} .punto{position:absolute; top:50%; width:12px; height:12px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--t); border:2px solid var(--surface)}
+.scala{display:grid; grid-template-columns:var(--et) minmax(0,1fr); font-size:.82rem; color:var(--ink-3)} .scala div{position:relative; height:24px} .scala span{position:absolute; transform:translateX(-50%); white-space:nowrap; top:4px} .scala .rif{color:var(--ink-2); font-weight:600}
+.leg{display:flex; flex-wrap:wrap; gap:6px 22px; margin:0 0 14px; font-size:.92rem; color:var(--ink-2)} .leg i{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; background:var(--t)}
+.graf details{margin-top:18px; font-size:.92rem} .graf summary{cursor:pointer; color:var(--accent); min-height:28px} .graf .tabella{margin:10px 0 0}
+#dice{position:fixed; z-index:30; max-width:270px; padding:9px 12px; border-radius:10px; background:var(--ink); color:var(--bg); font-size:.87rem; line-height:1.4; pointer-events:none; opacity:0; transition:opacity .12s} #dice.su{opacity:1}
 
-/* INTRO: niente immagine, niente ombre. Occhiello mono con trattino colorato, titolo su una riga da bordo a bordo
-   (il JS in fondo scala il font sulla larghezza; sotto i 44px torna a capo), sottotitolo, tag, riga da 3px. */
-.intro{max-width:1320px; margin:0 auto; padding:calc(var(--barra) + clamp(32px,6vw,88px)) 20px 0}
-.intro-testo{padding-bottom:48px; border-bottom:3px solid var(--ink)}
-.occhiello{display:flex; gap:12px; align-items:center; margin:0 0 24px; font:600 .72rem/1 var(--f-data); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3)}
-.occhiello::before{content:""; flex:none; width:32px; height:3px; background:var(--c2)}
-.intro h1{font-size:clamp(2.6rem,8.6vw,7.4rem); line-height:.95; letter-spacing:-.04em; text-wrap:pretty}
-.intro h1.adatta{white-space:nowrap; text-wrap:nowrap}
-.intro h1 em{color:var(--c2); font-style:italic}
-.intro .sottotitolo{font-size:clamp(1.05rem,1.6vw,1.25rem); line-height:1.5; color:var(--ink-2); margin:24px 0 0}
-.intro .sottotitolo p{margin:0} .intro .sottotitolo strong{color:var(--ink)}
-.tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:24px}
-.tags span{font:600 .7rem/1 var(--f-data); border:1px solid var(--line); padding:5px 8px; border-radius:999px; color:var(--ink-2)}
-/* Diciture (frontespizio): una riga di dati sotto i tag */
-.intro .diciture{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px 40px; margin-top:40px; padding-top:20px;
-  border-top:1px solid var(--line); font-size:.9rem; line-height:1.45; color:var(--ink-2)}
-.intro .diciture .sx, .intro .diciture .dx{display:contents}
-.intro .diciture hr{display:none}
-.intro .diciture b{font-family:var(--f-display); font-weight:800; font-size:1.05rem; color:var(--ink)}
+/* Profili */
+.profili{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:28px 0 0; padding:0; list-style:none}
+.profili li{margin:0; padding:22px; border-radius:14px; background:var(--surface); border:1px solid var(--line)} .profili p{margin:6px 0 16px; color:var(--ink-2)}
+.profili dl{display:grid; grid-template-columns:1fr auto; gap:7px 16px; margin:0; font-size:.93rem} .profili dt{color:var(--ink-3)} .profili dd{margin:0; text-align:right; font-weight:600; font-variant-numeric:tabular-nums}
+
+/* Dashboard e documenti */
+.finestra{display:block; margin-top:28px; border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px var(--line)} .finestra:focus-visible{outline:2px solid var(--c1); outline-offset:3px}
+.bottone.pieno{background:var(--ink); color:var(--bg)}
+.carte{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; margin:24px 0 0; padding:0; list-style:none} .carte li{margin:0; border-top:1px solid var(--line)} .carte a{display:block; padding:14px 0; font-weight:600} .carte span{display:block; font-size:.92rem; font-weight:400; color:var(--ink-3)}
+
+@media (max-width:860px){ .apertura-testo{grid-template-columns:minmax(0,1fr)} .apertura .dati{text-align:left} }
+@media (max-width:640px){
+  .righe{--et:0px !important} .riga{display:block; padding-top:10px} .riga > span:first-child{display:block; padding:0} .scala{display:block} .piano{height:36px} .barretta{top:8px}
+  .profili,.carte{grid-template-columns:minmax(0,1fr)}
+  .scorre{overflow-x:auto} .scorre img{width:720px; max-width:none !important}
+  .numeri{grid-template-columns:1fr} .numeri div,.numeri div + div{padding:14px 0; border-left:0} .numeri div + div{border-top:1px solid var(--line)}
+}
 @media (max-width:700px){
-  .solo-largo{display:none}
   .azioni{gap:6px}
   .bottone-barra{padding:7px 10px; letter-spacing:.05em}
   footer{overflow-wrap:anywhere}
@@ -113,81 +180,149 @@ footer{margin:0 var(--margine); padding:18px 0 56px; border-top:3px solid var(--
 <script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
 
 <header class="barra" id="barra">
-  <a class="bottone-barra" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="16" height="16" aria-hidden="true"><path fill="var(--arancio)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>← Progetti</span></a>
-  <button class="bottone-barra" id="tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
+  <div class="dove">
+    <a class="progetto" href="#copertina">Tesi magistrale, quanto mi avanza?</a>
+    <div class="posizione" id="barra-capitolo" aria-live="polite"></div>
+  </div>
+  <nav class="azioni" aria-label="Navigazione">
+    <a class="bottone-barra" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="16" height="16" aria-hidden="true"><path fill="var(--c2)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>← Progetti</span></a>
+    <button class="bottone-barra" id="apri-indice" type="button" aria-controls="indice" aria-expanded="false">Indice</button>
+    <button class="bottone-barra" id="tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
+  </nav>
+  <div class="avanzamento" aria-hidden="true"></div>
 </header>
 
-<section class="intro" id="copertina"><div class="intro-testo">
-  <p class="occhiello">Tesi magistrale · Unimore · 2024</p>
-  <h1>Analisi <em>data-driven</em> per l'adozione di veicoli elettrici</h1>
-  <p class="sottotitolo">Analisi statistiche e predittive sugli acquirenti di auto elettriche</p>
-  <div class="tags"><span>Statistica</span><span>Machine Learning</span><span>Deep Learning</span><span>Veicoli elettrici</span></div>
-  <div class="diciture">
-    <div class="sx"><div>Laureando<br><b>Gamberini Federico</b><br><i>mat. 178147</i></div><hr>
-      <div><b style="font-size:.95rem">Università degli Studi di Modena e Reggio Emilia</b><br><i>Dipartimento di Comunicazione ed Economia</i></div><hr>
-      <div>Corso di Laurea Magistrale in Management<br>e Comunicazione d'Impresa<br>A.A. 2023/2024</div></div>
-    <div class="dx"><div>Relatore:<br>Prof. <b>Cavicchioli Roberto</b></div></div>
-  </div>
-</div></section>
+<section class="apertura" id="copertina">
+  <div class="pagina-larga"><div class="apertura-testo">
+    <div>
+      <h1>Chi compra <em>un'auto elettrica?</em></h1>
+      <p class="sottotitolo">Reddito, chilometri e auto di prima: cosa distingue chi passa all'elettrico puro da chi si ferma all'ibrido. Statistica e machine learning su 10.688 automobilisti californiani.</p>
+      <div class="bottoni"><a class="bottone" href="dashboard.html">Prova la dashboard</a><a class="bottone altro" href="risultati.html">Tutti i risultati</a></div>
+    </div>
+    <p class="dati">Tesi magistrale, A.A. 2023/2024<br>Università di Modena e Reggio Emilia<br>Relatore: prof. Roberto Cavicchioli</p>
+  </div></div>
+  <svg class="sfera" xmlns="http://www.w3.org/2000/svg" viewBox="0 470 1600 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<filter id="te-gc" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" /><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  9 0 0 0 -4.5" /></filter>
+<filter id="te-gs" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -4.5" /></filter>
+<radialGradient id="te-gr" gradientUnits="userSpaceOnUse" cx="640" cy="760" r="780"><stop offset="0" stop-color="#ff8460" /><stop offset=".35" stop-color="#e2462a" /><stop offset=".8" stop-color="#8a2511" /><stop offset="1" stop-color="#5a150a" /></radialGradient>
+<radialGradient id="te-gb" gradientUnits="userSpaceOnUse" cx="640" cy="760" r="780"><stop offset="0" stop-color="#fffdf5" /><stop offset=".35" stop-color="#e8e2cc" /><stop offset=".8" stop-color="#8d8870" /><stop offset="1" stop-color="#5f5b49" /></radialGradient>
+<radialGradient id="te-lu" cx=".36" cy=".26" r=".5"><stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
+<radialGradient id="te-os" cx=".36" cy=".26" r=".8"><stop offset=".3" stop-color="#000" /><stop offset="1" stop-color="#fff" /></radialGradient>
+<mask id="te-ml"><rect x="360" y="560" width="880" height="880" fill="url(#te-lu)" /></mask>
+<mask id="te-ms"><rect x="360" y="560" width="880" height="880" fill="url(#te-os)" /></mask>
+<clipPath id="te-t"><rect y="470" width="1600" height="430" /></clipPath>
+<clipPath id="te-sx"><rect x="360" y="470" width="440" height="430" /></clipPath>
+<clipPath id="te-dx"><rect x="800" y="470" width="440" height="430" /></clipPath>
+<clipPath id="te-cc"><circle cx="800" cy="1000" r="440" /></clipPath>
+</defs>
+<rect y="470" width="800" height="430" fill="#0d0d0d" />
+<rect x="800" y="470" width="800" height="430" fill="#5aa4bb" />
+<g clip-path="url(#te-t)">
+<circle cx="800" cy="1000" r="440" fill="url(#te-gr)" clip-path="url(#te-sx)" />
+<circle cx="800" cy="1000" r="440" fill="url(#te-gb)" clip-path="url(#te-dx)" />
+<g clip-path="url(#te-cc)">
+<rect x="360" y="560" width="880" height="880" filter="url(#te-gc)" mask="url(#te-ml)" opacity=".35" />
+<rect x="360" y="560" width="880" height="880" filter="url(#te-gs)" mask="url(#te-ms)" opacity=".3" />
+</g>
+</g>
+</svg>
+</section>
 
-<main class="margine">
-  <div class="aree">
-    <section class="area">
-      <span class="etichetta">Analisi</span>
-      <h2>Risultati</h2>
-      <p>Tutte le analisi della tesi, capitolo per capitolo, con grafici interattivi.</p>
-      <ul>
-        <li>Analisi statistiche: descrittive, bivariata, regressione logistica e ipotesi di ricerca</li>
-        <li>Analisi esplorative (PCA, MCA, FAMD) e cluster</li>
-        <li>Analisi predittive: machine learning e deep learning</li>
-      </ul>
-      <div class="spazio"></div>
-      <a class="vai" href="risultati.html">Apri i risultati</a>
-    </section>
-    <section class="area predittiva">
-      <span class="etichetta">Strumento</span>
-      <h2>Dashboard</h2>
-      <p>Stima la probabilità che un cliente scelga un'auto 100% elettrica (BEV) a partire dal suo profilo.</p>
-      <ul>
-        <li>Profilo socio-demografico, abitativo e di mobilità</li>
-        <li>Contributo di ogni caratteristica alla predizione (SHAP)</li>
-        <li>Modello LightGBM della tesi, calcolato direttamente nel browser</li>
-      </ul>
-      <div class="spazio"></div>
-      <a class="vai" href="dashboard.html">Apri la dashboard</a>
-    </section>
-  </div>
-  <nav class="documenti" aria-label="Documenti">
-    <span>Documenti:</span>
-    <a href="Tesi_Gamberini_v_digitale.pdf">Tesi (PDF)</a>
-    <a href="MCI_178147.pdf">Presentazione (PDF)</a>
-    <a href="https://github.com/FedeGambe/Master_s_thesis_Data_science">Codice su GitHub</a>
-  </nav>
-  <footer><a class="firma" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="28" height="28" aria-hidden="true"><path fill="var(--arancio)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>Federico Gamberini</span></a></footer>
+<div class="impianto">
+<nav class="indice" id="indice" aria-label="Indice">
+  <div class="titolo">Indice</div>
+  
+  <ol><li class=gruppo-grigio><a href="#c0">In breve</a></li><li><a href="#c1">Chi la sceglie</a></li><li><a href="#c2">Cosa pesa di più</a></li><li><a href="#c3">Quattro profili</a></li><li><a class=link-b href="#c4">Si può prevedere?</a></li><li><a class=link-b href="#c5">La dashboard</a></li><li><a class=link-b href="#c6">Cosa non dice</a></li><li><a class=link-b href="#c7">La tesi</a></li></ol>
+</nav>
+<main>
+<section class="capitolo" id="c0" data-titolo="In breve" data-parte=""><h2>In breve</h2>
+<p>Chi compra un'auto elettrica ha più spesso un <strong>reddito alto</strong>, <strong>fa meno viaggi lunghi</strong> e, soprattutto, <strong>ne ha già avuta una</strong>. L'ibrido plug-in, invece, non fa da ponte: chi ne aveva uno passa all'elettrico meno di chi guidava benzina o diesel.</p>
+<div class="numeri"><div><b>10.688</b><span>persone, dopo la pulizia di 27.021 casi</span></div><div><b>54,2%</b><span>ha scelto l'elettrico puro</span></div><div><b>106/110</b><span>voto di laurea</span></div></div>
+<p>I dati vengono da un'indagine della UC Davis sulle famiglie californiane. Tutti gli intervistati hanno già un'auto a basse emissioni: la domanda è chi arriva fino all'elettrico puro e chi sceglie un ibrido o l'idrogeno.</p>
+</section>
+<section class="capitolo parte-a" id="c1" data-titolo="Chi la sceglie" data-parte="a"><h2 data-n="1">Chi la sceglie</h2>
+<p>Le barre mostrano quante persone, in ogni gruppo, hanno un'auto 100% elettrica. La linea tratteggiata è la media di tutti.</p><div class="graf"><h3>Più cresce il reddito, più si sceglie l’elettrico</h3><p>Quota di auto elettriche per classe di reddito familiare</p><div class="righe" style="--rif:54.23%"><div class="riga" tabindex="0" data-dice="Basso: 38,5% elettriche su 286 persone"><span>Basso</span><div class="piano"><div class="barretta" style="width:38.46%"></div><span class="val" style="left:38.46%"><i>38,5%</i></span></div></div><div class="riga" tabindex="0" data-dice="Medio: 47,7% elettriche su 3.888 persone"><span>Medio</span><div class="piano"><div class="barretta" style="width:47.71%"></div><span class="val" style="left:47.71%"><i>47,7%</i></span></div></div><div class="riga" tabindex="0" data-dice="Alto: 54,4% elettriche su 3.729 persone"><span>Alto</span><div class="piano"><div class="barretta" style="width:54.44%"></div><span class="val" style="left:54.44%"><i>54,4%</i></span></div></div><div class="riga" tabindex="0" data-dice="Molto alto: 62,2% elettriche su 1.798 persone"><span>Molto alto</span><div class="piano"><div class="barretta" style="width:62.18%"></div><span class="val" style="left:62.18%"><i>62,2%</i></span></div></div><div class="riga" tabindex="0" data-dice="Estremamente alto: 69,2% elettriche su 987 persone"><span>Estremamente alto</span><div class="piano"><div class="barretta" style="width:69.20%"></div><span class="val" style="left:69.20%"><i>69,2%</i></span></div></div><div class="scala"><i></i><div><span class="rif" style="left:54.23%">media 54,2%</span></div></div></div><details><summary>I dati in tabella</summary><div class="tabella"><table><thead><tr><th>Gruppo</th><th>Quota elettriche</th><th>Persone</th></tr></thead><tbody><tr><td>Basso</td><td>38,5%</td><td>286</td></tr><tr><td>Medio</td><td>47,7%</td><td>3.888</td></tr><tr><td>Alto</td><td>54,4%</td><td>3.729</td></tr><tr><td>Molto alto</td><td>62,2%</td><td>1.798</td></tr><tr><td>Estremamente alto</td><td>69,2%</td><td>987</td></tr></tbody></table></div></details></div><div class="graf"><h3>Chi viene dall’elettrico ci resta</h3><p>Quota di auto elettriche per tipo di auto precedente</p><div class="righe" style="--rif:54.23%"><div class="riga" tabindex="0" data-dice="Elettrica: 75,5% elettriche su 1.183 persone"><span>Elettrica</span><div class="piano"><div class="barretta" style="width:75.49%"></div><span class="val" style="left:75.49%"><i>75,5%</i></span></div></div><div class="riga" tabindex="0" data-dice="Benzina o diesel: 54,8% elettriche su 6.075 persone"><span>Benzina o diesel</span><div class="piano"><div class="barretta" style="width:54.77%"></div><span class="val" style="left:54.77%"><i>54,8%</i></span></div></div><div class="riga" tabindex="0" data-dice="Ibrida plug-in: 46,4% elettriche su 1.223 persone"><span>Ibrida plug-in</span><div class="piano"><div class="barretta" style="width:46.36%"></div><span class="val" style="left:46.36%"><i>46,4%</i></span></div></div><div class="riga" tabindex="0" data-dice="Ibrida: 45,4% elettriche su 2.159 persone"><span>Ibrida</span><div class="piano"><div class="barretta" style="width:45.44%"></div><span class="val" style="left:45.44%"><i>45,4%</i></span></div></div><div class="scala"><i></i><div><span class="rif" style="left:54.23%">media 54,2%</span></div></div></div><details><summary>I dati in tabella</summary><div class="tabella"><table><thead><tr><th>Gruppo</th><th>Quota elettriche</th><th>Persone</th></tr></thead><tbody><tr><td>Elettrica</td><td>75,5%</td><td>1.183</td></tr><tr><td>Metano</td><td>58,3%</td><td>48</td></tr><tr><td>Benzina o diesel</td><td>54,8%</td><td>6.075</td></tr><tr><td>Ibrida plug-in</td><td>46,4%</td><td>1.223</td></tr><tr><td>Ibrida</td><td>45,4%</td><td>2.159</td></tr></tbody></table></div></details></div><p class="nota">Il metano è solo nella tabella: 48 persone sono troppo poche per un confronto.</p>
+</section>
+<section class="capitolo parte-a" id="c2" data-titolo="Cosa pesa di più" data-parte="a"><h2 data-n="2">Cosa pesa di più</h2>
+<p>Reddito, età, casa e auto si muovono insieme. La regressione logistica li separa: dice quanto conta ognuno a parità di tutti gli altri.</p><div class="graf"><h3>L’auto di prima conta più del reddito</h3><p>Odds ratio della regressione logistica, con intervallo di confidenza al 95%. A 1 la caratteristica non sposta nulla; la scala è logaritmica.</p><div class="leg"><span style="--t:var(--c1)"><i></i>Più probabile l’elettrica</span><span style="--t:var(--c2)"><i></i>Meno probabile</span></div><div class="righe" style="--et:275px;--rif:27.02%"><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Auto precedente elettrica: 3,47 (intervallo di confidenza al 95%: 2,91–4,15)"><span>Auto precedente elettrica<small>rispetto a un’ibrida plug-in</small></span><div class="piano"><div class="ic" style="left:68.60%;width:13.94%"></div><div class="punto" style="left:75.57%"></div><span class="val" style="left:82.54%"><i>3,47</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Reddito estremamente alto: 2,12 (intervallo di confidenza al 95%: 1,81–2,48)"><span>Reddito estremamente alto<small>rispetto a medio</small></span><div class="piano"><div class="ic" style="left:50.05%;width:12.40%"></div><div class="punto" style="left:56.26%"></div><span class="val" style="left:62.45%"><i>2,12</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Reddito molto alto: 1,61 (intervallo di confidenza al 95%: 1,42–1,82)"><span>Reddito molto alto<small>rispetto a medio</small></span><div class="piano"><div class="ic" style="left:40.78%;width:9.53%"></div><div class="punto" style="left:45.54%"></div><span class="val" style="left:50.31%"><i>1,61</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Auto precedente a benzina o diesel: 1,51 (intervallo di confidenza al 95%: 1,33–1,72)"><span>Auto precedente a benzina o diesel<small>rispetto a un’ibrida plug-in</small></span><div class="piano"><div class="ic" style="left:38.05%;width:10.00%"></div><div class="punto" style="left:43.06%"></div><span class="val" style="left:48.05%"><i>1,51</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Casa di proprietà: 1,25 (intervallo di confidenza al 95%: 1,11–1,42)"><span>Casa di proprietà</span><div class="piano"><div class="ic" style="left:30.92%;width:9.81%"></div><div class="punto" style="left:35.82%"></div><span class="val" style="left:40.72%"><i>1,25</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Uomo: 1,25 (intervallo di confidenza al 95%: 1,14–1,37)"><span>Uomo</span><div class="piano"><div class="ic" style="left:31.96%;width:7.25%"></div><div class="punto" style="left:35.57%"></div><span class="val" style="left:39.21%"><i>1,25</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Sensibilità ambientale: 1,11 (intervallo di confidenza al 95%: 1,08–1,13)"><span>Sensibilità ambientale<small>per ogni punto in più, da -3 a +3</small></span><div class="piano"><div class="ic" style="left:29.95%;width:1.97%"></div><div class="punto" style="left:30.92%"></div><span class="val" style="left:31.93%"><i>1,11</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c2)" data-dice="Età 65-74: 0,71 (intervallo di confidenza al 95%: 0,63–0,80)"><span>Età 65-74<small>rispetto a 45-54</small></span><div class="piano"><div class="ic" style="left:8.70%;width:9.72%"></div><div class="punto" style="left:13.56%"></div><span class="val" style="left:18.42%"><i>0,71</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c2)" data-dice="Diploma: 0,70 (intervallo di confidenza al 95%: 0,61–0,79)"><span>Diploma<small>rispetto a laurea magistrale</small></span><div class="piano"><div class="ic" style="left:7.88%;width:10.15%"></div><div class="punto" style="left:12.95%"></div><span class="val" style="left:18.03%"><i>0,70</i></span></div></div><div class="scala"><i></i><div><span style=left:0.00%>0,5</span><span class=rif style=left:27.02%>1</span><span style=left:54.05%>2</span><span style=left:81.07%>4</span></div></div></div><details><summary>I dati in tabella</summary><div class="tabella"><table><thead><tr><th>Caratteristica</th><th>Odds ratio</th><th>Intervallo 95%</th></tr></thead><tbody><tr><td>Auto precedente elettrica, rispetto a un’ibrida plug-in</td><td>3,47</td><td>2,91–4,15</td></tr><tr><td>Reddito estremamente alto, rispetto a medio</td><td>2,12</td><td>1,81–2,48</td></tr><tr><td>Reddito molto alto, rispetto a medio</td><td>1,61</td><td>1,42–1,82</td></tr><tr><td>Auto precedente a benzina o diesel, rispetto a un’ibrida plug-in</td><td>1,51</td><td>1,33–1,72</td></tr><tr><td>Casa di proprietà</td><td>1,25</td><td>1,11–1,42</td></tr><tr><td>Uomo</td><td>1,25</td><td>1,14–1,37</td></tr><tr><td>Sensibilità ambientale, per ogni punto in più, da -3 a +3</td><td>1,11</td><td>1,08–1,13</td></tr><tr><td>Età 65-74, rispetto a 45-54</td><td>0,71</td><td>0,63–0,80</td></tr><tr><td>Diploma, rispetto a laurea magistrale</td><td>0,70</td><td>0,61–0,79</td></tr></tbody></table></div></details></div><p>Contano anche i chilometri. Ogni viaggio oltre le 200 miglia in più abbassa del 3,4% le odds di avere un'elettrica, e ogni 1.000 miglia in più all'anno dell'1,5%.</p>
+<p>Le <a href="risultati.html#ipotesi">ipotesi di ricerca</a> erano cinque, più una esplorativa. L'unica smentita è quella sull'ibrido plug-in come passaggio intermedio; le altre sono confermate, almeno in parte.</p>
+</section>
+<section class="capitolo parte-a" id="c3" data-titolo="Quattro profili" data-parte="a"><h2 data-n="3">Quattro profili</h2>
+<p>I 5.796 proprietari di elettriche non sono tutti uguali. Una segmentazione K-Mode li divide in quattro gruppi.</p>
+<ul class="profili"><li><h3>Coppie che guidano poco</h3><p>Reddito alto, 45-64 anni.</p><dl><dt>Persone</dt><dd>1.911</dd><dt>Età media</dt><dd>50 anni</dd><dt>Reddito familiare medio</dt><dd>217.412 $</dd><dt>Miglia all’anno</dt><dd>9.957</dd><dt>Da casa al lavoro</dt><dd>13 miglia</dd></dl></li><li><h3>Famiglie sempre in strada</h3><p>Due figli, tre auto, lavoro lontano.</p><dl><dt>Persone</dt><dd>1.783</dd><dt>Età media</dt><dd>48 anni</dd><dt>Reddito familiare medio</dt><dd>231.029 $</dd><dt>Miglia all’anno</dt><dd>16.743</dd><dt>Da casa al lavoro</dt><dd>25 miglia</dd></dl></li><li><h3>Coppie mature</h3><p>Reddito medio, spesso oltre i 65 anni.</p><dl><dt>Persone</dt><dd>1.219</dd><dt>Età media</dt><dd>55 anni</dd><dt>Reddito familiare medio</dt><dd>179.799 $</dd><dt>Miglia all’anno</dt><dd>12.086</dd><dt>Da casa al lavoro</dt><dd>15 miglia</dd></dl></li><li><h3>Famiglie benestanti</h3><p>Due figli, due auto, reddito molto alto.</p><dl><dt>Persone</dt><dd>883</dd><dt>Età media</dt><dd>46 anni</dd><dt>Reddito familiare medio</dt><dd>258.947 $</dd><dt>Miglia all’anno</dt><dd>11.875</dd><dt>Da casa al lavoro</dt><dd>18 miglia</dd></dl></li></ul>
+<p class="nota">Sono ritratti utili, non gruppi naturali: cambiando il punto di partenza dell'algoritmo le persone si distribuiscono in modo diverso. Il confronto è nel capitolo sui <a href="risultati.html#cluster">cluster</a>.</p>
+</section>
+<section class="capitolo parte-b" id="c4" data-titolo="Si può prevedere?" data-parte="b"><h2 data-n="4">Si può prevedere?</h2>
+<p>In parte. Quindici algoritmi, poi i migliori ottimizzati e messi alla prova su persone nuove. LightGBM indovina due volte su tre.</p><div class="graf"><h3>Tutti meglio del caso, nessuno infallibile</h3><p>ROC-AUC sul test, 2.138 persone mai viste dai modelli, con intervallo di confidenza al 95%. A 0,5 si tira a indovinare, a 1 non si sbaglia mai.</p><div class="righe" style="--rif:12.50%"><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="LightGBM: ROC-AUC 0,725 (intervallo di confidenza al 95%: 0,705–0,746)"><span>LightGBM</span><div class="piano"><div class="ic" style="left:63.75%;width:10.25%"></div><div class="punto" style="left:68.75%"></div><span class="val" style="left:74.00%"><i>0,725</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Random Forest: ROC-AUC 0,721 (intervallo di confidenza al 95%: 0,700–0,743)"><span>Random Forest</span><div class="piano"><div class="ic" style="left:62.50%;width:10.75%"></div><div class="punto" style="left:67.75%"></div><span class="val" style="left:73.25%"><i>0,721</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="AdaBoost: ROC-AUC 0,698 (intervallo di confidenza al 95%: 0,676–0,720)"><span>AdaBoost</span><div class="piano"><div class="ic" style="left:56.50%;width:11.00%"></div><div class="punto" style="left:62.00%"></div><span class="val" style="left:67.50%"><i>0,698</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Rete neurale: ROC-AUC 0,694 (intervallo di confidenza al 95%: 0,672–0,716)"><span>Rete neurale</span><div class="piano"><div class="ic" style="left:55.50%;width:11.00%"></div><div class="punto" style="left:61.00%"></div><span class="val" style="left:66.50%"><i>0,694</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="SVM: ROC-AUC 0,679 (intervallo di confidenza al 95%: 0,656–0,702)"><span>SVM</span><div class="piano"><div class="ic" style="left:51.50%;width:11.50%"></div><div class="punto" style="left:57.25%"></div><span class="val" style="left:63.00%"><i>0,679</i></span></div></div><div class="riga" tabindex="0" style="--t:var(--c1)" data-dice="Regressione logistica: ROC-AUC 0,664 (intervallo di confidenza al 95%: 0,642–0,686)"><span>Regressione logistica</span><div class="piano"><div class="ic" style="left:48.00%;width:11.00%"></div><div class="punto" style="left:53.50%"></div><span class="val" style="left:59.00%"><i>0,664</i></span></div></div><div class="scala"><i></i><div><span class="rif" style="left:12.50%">0,5 a caso</span><span style=left:37.50%>0,6</span><span style=left:62.50%>0,7</span><span style=left:87.50%>0,8</span></div></div></div><details><summary>I dati in tabella</summary><div class="tabella"><table><thead><tr><th>Modello</th><th>ROC-AUC</th><th>Intervallo 95%</th></tr></thead><tbody><tr><td>LightGBM</td><td>0,725</td><td>0,705–0,746</td></tr><tr><td>Random Forest</td><td>0,721</td><td>0,700–0,743</td></tr><tr><td>AdaBoost</td><td>0,698</td><td>0,676–0,720</td></tr><tr><td>Rete neurale</td><td>0,694</td><td>0,672–0,716</td></tr><tr><td>SVM</td><td>0,679</td><td>0,656–0,702</td></tr><tr><td>Regressione logistica</td><td>0,664</td><td>0,642–0,686</td></tr></tbody></table></div></details></div><p>Le reti neurali non fanno meglio dei modelli ad alberi, che sono anche più facili da spiegare. Le variabili che pesano di più nella previsione sono i viaggi lunghi, le miglia annue e il reddito. Tutto il confronto è in <a href="risultati.html#ml">machine learning</a> e <a href="risultati.html#dl">deep learning</a>.</p>
+</section>
+<section class="capitolo parte-b" id="c5" data-titolo="La dashboard" data-parte="b"><h2 data-n="5">La dashboard</h2>
+<p>Descrivi una persona e il modello stima la probabilità che la sua auto sia elettrica, spiegando cosa sposta il risultato. Il calcolo avviene nel browser: nessun dato viene inviato.</p>
+<a class="finestra scorre" href="dashboard.html" aria-label="Apri la dashboard"><img class="solo-chiaro" src="img/dashboard-chiaro.webp" alt="La dashboard: per un profilo la probabilità di avere un’elettrica è 77,8%, e il grafico a fianco mostra quanto pesano reddito, miglia annue e viaggi" width="1907" height="1248" loading="lazy"><img class="solo-scuro" src="img/dashboard-scuro.webp" alt="La dashboard: per un profilo la probabilità di avere un’elettrica è 77,8%, e il grafico a fianco mostra quanto pesano reddito, miglia annue e viaggi" width="1907" height="1248" loading="lazy"></a>
+<div class="bottoni"><a class="bottone pieno" href="dashboard.html">Prova la dashboard</a></div>
+</section>
+<section class="capitolo parte-b" id="c6" data-titolo="Cosa non dice" data-parte="b"><h2 data-n="6">Cosa non dice</h2>
+<ul>
+<li><strong>Solo California, solo auto a basse emissioni.</strong> Non dice chi abbandona la benzina, né cosa succede in Italia.</li>
+<li><strong>I modelli spiegano una parte.</strong> Lo pseudo-R² è 0,064 e la ROC-AUC migliore 0,725: indicano una tendenza, non una certezza sul singolo.</li>
+<li><strong>Mancano le motivazioni.</strong> Nessuna variabile psicologica o culturale, e la sensibilità ambientale è solo dichiarata.</li>
+</ul>
+</section>
+<section class="capitolo parte-b" id="c7" data-titolo="La tesi" data-parte="b"><h2 data-n="7">La tesi</h2>
+<p><em>Analisi data-driven per l'adozione di veicoli elettrici</em>, laurea magistrale in Management e Comunicazione d'Impresa, Dipartimento di Comunicazione ed Economia.</p>
+<ul class="carte"><li><a href="risultati.html">Tutti i risultati<span>Ogni capitolo, con grafici interattivi</span></a></li><li><a href="Tesi_Gamberini_v_digitale.pdf">La tesi in PDF<span>166 pagine, 11 MB</span></a></li><li><a href="Tesi_Gamberini_presentazione.pdf">La presentazione in PDF<span>18 pagine, 1,8 MB</span></a></li><li><a href="https://github.com/FedeGambe/Master_s_thesis_Data_science">Il codice su GitHub<span>Python e R, con i dati di partenza</span></a></li></ul>
+</section>
+<footer><p>Dati: UC Davis, Scott Hardman, <em>Sociodemographic data for BEV owning households in California</em></p><p><a class="firma" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="28" height="28" aria-hidden="true"><path fill="var(--c2)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>Federico Gamberini</span></a></p></footer>
 </main>
-
+</div>
 <script>
-const barra = document.getElementById("barra"), copertina = document.getElementById("copertina");
-function aggiorna() {
-  const y = scrollY, hc = copertina.offsetHeight;
-  barra.classList.toggle("compatta", y > hc - barra.offsetHeight * 2);
+const $ = id => document.getElementById(id);
+const barra = $("barra"), copertina = $("copertina");
+const capitoli = [...document.querySelectorAll(".capitolo")], voci = [...document.querySelectorAll(".indice a")];
+let inCoda = false;
+function aggiornaBarra() {
+  inCoda = false;
+  const y = scrollY, hc = copertina.offsetHeight, hb = barra.offsetHeight, soglia = hb + 40;
+  barra.classList.toggle("compatta", y > hc - hb * 2);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  let cap = null;
+  for (const c of capitoli) if (c.getBoundingClientRect().top <= soglia) cap = c;
+  if (y >= max - 2) cap = capitoli.at(-1);  // in fondo l'ultimo capitolo non arriva in cima
+  voci.forEach(a => a.classList.toggle("attivo", !!cap && a.getAttribute("href") === "#" + cap.id));
+  $("barra-capitolo").textContent = cap ? cap.dataset.titolo : "";
+  barra.dataset.parte = cap ? cap.dataset.parte : "";
+  barra.style.setProperty("--avanzamento", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
 }
-addEventListener("scroll", () => requestAnimationFrame(aggiorna), {passive: true});
-addEventListener("resize", aggiorna);
-aggiorna();
-document.getElementById("tema").addEventListener("click", () => {
-  const r = document.documentElement, scuro = r.dataset.theme === "dark";
+addEventListener("scroll", () => { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiornaBarra); } }, {passive: true});
+addEventListener("resize", aggiornaBarra);
+aggiornaBarra();
+
+const indice = $("indice"), apriIndice = $("apri-indice");
+const mostraIndice = aperto => { indice.classList.toggle("aperto", aperto); apriIndice.setAttribute("aria-expanded", aperto); };
+apriIndice.addEventListener("click", () => mostraIndice(!indice.classList.contains("aperto")));
+indice.addEventListener("click", e => { if (e.target.closest("a")) mostraIndice(false); });
+addEventListener("keydown", e => { if (e.key === "Escape") mostraIndice(false); });
+
+$("tema").addEventListener("click", () => {
+  const r = document.documentElement, scuro = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   r.dataset.theme = scuro ? "light" : "dark";
   try { localStorage.theme = r.dataset.theme } catch {}
 });
 
-// INTRO: titolo su una riga da bordo a bordo; se il font scende sotto i 44px (telefono) torna a capo normale
-const h1 = document.querySelector(".intro h1");
-function adattaTitolo() {
-  h1.classList.add("adatta"); h1.style.fontSize = "100px";
-  const f = 100 * h1.clientWidth / h1.scrollWidth;
-  if (f < 44) { h1.classList.remove("adatta"); h1.style.fontSize = ""; } else h1.style.fontSize = Math.min(f, 220) + "px";
+// Suggerimento sui grafici: con il mouse, il tocco o la tastiera
+const dice = document.createElement("div"); dice.id = "dice"; dice.setAttribute("role", "status"); document.body.append(dice);
+function mostraDato(r, x, y) {
+  dice.textContent = r.dataset.dice; dice.classList.add("su");
+  const w = dice.offsetWidth, h = dice.offsetHeight;
+  dice.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + "px"; dice.style.top = (y - h - 14 < 70 ? y + 18 : y - h - 14) + "px";
 }
-adattaTitolo(); addEventListener("resize", adattaTitolo); document.fonts?.ready.then(adattaTitolo);
+const nascondi = () => dice.classList.remove("su");
+document.querySelectorAll(".riga").forEach(r => {
+  r.addEventListener("pointermove", e => mostraDato(r, e.clientX, e.clientY));
+  r.addEventListener("pointerleave", nascondi); r.addEventListener("blur", nascondi);
+  r.addEventListener("focus", () => { if (r.matches(":focus-visible")) { const b = r.getBoundingClientRect(); mostraDato(r, b.left + b.width / 2, b.top); } });
+});
+addEventListener("scroll", nascondi, {passive: true});
 </script>
+
 </html>

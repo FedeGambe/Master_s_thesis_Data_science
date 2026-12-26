@@ -201,7 +201,7 @@ Una sottocartella per fase, scritta tramite `tesi_bev.archivio`. I file sono ver
 | `progetto.json` | scheda del progetto per la card del sito progetti.federicogamberini.it |
 | `img/` | `cover_orizzontale.svg` e `cover_verticale.svg` (copertina delle pagine su schermo orizzontale e verticale; la verticale è anche l'immagine della card), `favicon.svg` (icona delle pagine) |
 | `Tesi_Gamberini_v_digitale.pdf` | testo completo della tesi |
-| `MCI_178147.pdf` | presentazione di laurea, riferimento per lo stile della pagina dei risultati |
+| `Tesi_Gamberini_presentazione.pdf` | presentazione di laurea, riferimento per lo stile della pagina dei risultati |
 
 ## `tests/`
 

@@ -2,7 +2,7 @@
 
 *Analisi statistiche e predittive sugli acquirenti di auto elettriche*
 
-Tesi magistrale di **Federico Gamberini** (mat. 178147), relatore **Prof. Roberto Cavicchioli**. Laurea Magistrale in Management e Comunicazione d'Impresa (LM77), Università degli Studi di Modena e Reggio Emilia, Dipartimento di Comunicazione ed Economia, A.A. 2023/2024.
+Tesi magistrale di **Federico Gamberini**, relatore **Prof. Roberto Cavicchioli**. Laurea Magistrale in Management e Comunicazione d'Impresa (LM77), Università degli Studi di Modena e Reggio Emilia, Dipartimento di Comunicazione ed Economia, A.A. 2023/2024.
 
 Il progetto analizza **10.688 possessori di veicoli a basse emissioni** in California per capire cosa distingue chi guida un'auto 100% elettrica (BEV) da chi ha scelto un ibrido plug-in, un full hybrid o l'idrogeno. Comprende analisi statistiche e una regressione logistica per le ipotesi di ricerca, analisi multivariate (PCA, MCA, FAMD), una segmentazione dei possessori di BEV e modelli predittivi di machine e deep learning, con una dashboard interattiva.
 
@@ -19,7 +19,7 @@ Il progetto analizza **10.688 possessori di veicoli a basse emissioni** in Calif
 | Miglior modello predittivo | Voting/LightGBM, ROC-AUC 0,725 (IC 95% 0,705–0,746); i primi 6 modelli sono statisticamente equivalenti |
 | Fattori più importanti (SHAP) | viaggi lunghi e VMT (in negativo), reddito, auto precedente BEV, sensibilità ambientale |
 
-Tutti i risultati, capitolo per capitolo, sono in [`docs/RISULTATI.md`](docs/RISULTATI.md) e nella pagina interattiva [`docs/risultati.html`](docs/risultati.html), con indice e grafici (GitHub ne mostra solo il codice: va aperta nel browser dopo averla scaricata). Il testo completo della tesi e la presentazione di laurea sono in [`docs/Tesi_Gamberini_v_digitale.pdf`](docs/Tesi_Gamberini_v_digitale.pdf) e [`docs/MCI_178147.pdf`](docs/MCI_178147.pdf).
+Tutti i risultati, capitolo per capitolo, sono in [`docs/RISULTATI.md`](docs/RISULTATI.md) e nella pagina interattiva [`docs/risultati.html`](docs/risultati.html), con indice e grafici (GitHub ne mostra solo il codice: va aperta nel browser dopo averla scaricata). Il testo completo della tesi e la presentazione di laurea sono in [`docs/Tesi_Gamberini_v_digitale.pdf`](docs/Tesi_Gamberini_v_digitale.pdf) e [`docs/Tesi_Gamberini_presentazione.pdf`](docs/Tesi_Gamberini_presentazione.pdf).
 
 ## Limiti e conclusioni
 
